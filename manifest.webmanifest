@@ -1,7 +1,7 @@
 {
   "name": "Finora",
   "short_name": "Finora",
-  "description": "Saiba quanto pode gastar hoje.",
+  "description": "Saiba o seu limite de gasto de hoje.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./#pessoal",
@@ -13,6 +13,11 @@
     {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Gastei", "url": "./?atalho=gastei#pessoal/inicio", "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Contas", "url": "./?atalho=contas#pessoal/contas", "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Limite de hoje", "url": "./?atalho=hoje#pessoal/inicio", "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}]}
   ],
   "share_target": {
     "action": "./compartilhar",
