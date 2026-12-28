@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-nKADnnQuyz/IgcuYuoM5MyKSQ9p/Nw6WHEk0OY5CfPo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-2MD4tq7m5yTtiqfA0fpjV6xW7IkGX0OmF49Qya20GB8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Controle financeiro pessoal simples: veja quanto pode gastar hoje e organize contas a pagar, cartão e dívidas em um só lugar. Teste sem cadastro.">
 <meta name="theme-color" content="#003366" media="(prefers-color-scheme: light)">
@@ -2071,12 +2071,6 @@ html[data-calmo] #acha .acha-onde{transition:none}
 .rel-meses{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .rel-meses button[aria-pressed=true]{background:#003366;border-color:#f8c345;color:#fff}
 .rel-corpo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center}
-.rosca{position:relative;width:100%;max-width:260px;margin:0 auto;aspect-ratio:1}
-.rosca svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.rosca circle{fill:none;stroke-width:17;cursor:pointer;transition:opacity .3s,stroke-width .3s}
-.rosca circle.apaga{opacity:.25}.rosca circle.forte{stroke-width:25}
-.rosca-meio{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
-.rosca-meio b{font:700 1.6rem/1.2 var(--tit);white-space:nowrap}.rosca-meio span,.rosca-meio small{font-size:.875rem;line-height:1.25;color:var(--muted)}
 .mini ul.rel-cats{gap:4px}
 .rel-cats button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 10px;border:2px solid transparent;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .rel-cats button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
@@ -2093,8 +2087,6 @@ html[data-calmo] #acha .acha-onde{transition:none}
 .mini .pos{color:var(--pos)}
 .gastar button,.rel-meses button,.rel-cats button{border-color:var(--muted)}
 .rel-meses button[aria-pressed=true]{border-color:#f8c345}.rel-cats button[aria-pressed=true]{border-color:var(--accent)}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .rosca circle:nth-child(2){stroke:#2f7fd6!important}:root:not([data-theme=dark]) .rosca circle:nth-child(4){stroke:#a97a12!important}:root:not([data-theme=dark]) .rosca circle:nth-child(5){stroke:#5b7694!important}}
-:root[data-theme=light] .rosca circle:nth-child(2){stroke:#2f7fd6!important}:root[data-theme=light] .rosca circle:nth-child(4){stroke:#a97a12!important}:root[data-theme=light] .rosca circle:nth-child(5){stroke:#5b7694!important}
 .hero>.wrap,.chamada>.wrap{position:relative;z-index:1}
 @media (max-width:360px){#como .papel .carimbo{font-size:.75rem;padding:0 4px}}
 /* no celular as moedas ficam paradas: poupa bateria */
@@ -8365,6 +8357,9 @@ const todos = (el, sel) => [...el.querySelectorAll(sel)];
 /* sobe: bem visível desde o começo (40%), num movimento longo */
 const SOBE = {y:110, opacity:.4, scale:.9, duration:1.1, ease:'back.out(1.25)'};
 const tem = (t, els, de, quando = 0) => { if (els.length) t.from(els, de, quando); };
+/* fatias da rosca: o fim é dito aqui (from() lia o meio do caminho, por causa da transição do CSS, e elas sumiam) */
+const FATIA = {scale:.2, opacity:0, svgOrigin:'100 100'}, INTEIRA = {scale:1, rotation:0, opacity:1, svgOrigin:'100 100', clearProps:'opacity'};
+const fatias = (t, els, de, para, quando) => { if (els.length) t.fromTo(els, {...FATIA, ...de}, {...INTEIRA, ...para}, quando); };
 
 /* relatório de exemplo: os quadros do painel nos três últimos meses; troca de mês e toque na categoria (funciona mesmo sem animação) */
 let relMes = 1;
@@ -8374,7 +8369,7 @@ function relDesenha(anima){
   caixa.querySelector('.rel-meses').innerHTML = meses.map((x, i) => `<button type="button" data-m="${i}" aria-pressed="${i === relMes}">${nomeMes(x).split(' ')[0].replace(/^./, c => c.toUpperCase())}</button>`).join('');
   caixa.querySelector('.rel-corpo').innerHTML = soDesenho(`<div class="kpis">${kpi('Entrou no mês', brl(soma(entradasDoMes(D, m), l => l.valor)), '', 'pos')}${kpi('Gastei no mês', brl(soma(gastosDoMes(D, m), l => l.valor)), '', 'neg')}</div>${cartaoParaOndeFoi(D, m).replace('foi este mês', 'foi em ' + nome.toLowerCase())}`);
   if (!anima || semMovimento()) return;
-  gsap.from(todos(caixa, '.rosca path'), {scale:.2, rotation:-90, opacity:0, svgOrigin:'100 100', duration:.42, stagger:.04});
+  gsap.fromTo(todos(caixa, '.rosca path'), {...FATIA, rotation:-90}, {...INTEIRA, duration:.42, stagger:.04});
 }
 function montaRel(){
   const caixa = $('rel-ex'); if (!caixa) return;
@@ -8423,7 +8418,7 @@ function montaCenas(){
   }, {passo:.3});
   cenas('#teste .p-relatorios', (t, el) => {
     t.from(el, SOBE);
-    tem(t, todos(el, '.rosca path'), {scale:.2, rotation:-90, opacity:0, svgOrigin:'100 100', duration:.5, stagger:.1, ease:'back.out(1.7)'}, .2);
+    fatias(t, todos(el, '.rosca path'), {rotation:-90}, {duration:.5, stagger:.1, ease:'back.out(1.7)'}, .2);
     tem(t, todos(el, '.kpi, .leg'), {x:60, opacity:.4, duration:.4, stagger:.1, ease:'power3.out'}, .3);
   }, {ve:.1});
 
@@ -8431,7 +8426,7 @@ function montaCenas(){
   cenas('#fones .fone', (t, el) => {
     if (matchMedia('(max-width: 900px)').matches) t.from(el, {x:130, rotation:8, opacity:.4, duration:.9, ease:'back.out(1.3)'});
     tem(t, todos(el, '.tela-painel .row, .tela-painel .leg'), {x:40, opacity:0, duration:.5, stagger:.14, ease:'power2.out'}, .3);
-    tem(t, todos(el, '.tela-painel .rosca path'), {scale:.2, opacity:0, svgOrigin:'100 100', duration:.6, stagger:.1, ease:'power3.out'}, .4);
+    fatias(t, todos(el, '.tela-painel .rosca path'), {}, {duration:.6, stagger:.1, ease:'power3.out'}, .4);
   }, {passo:.3});
 
   /* 3. frases: cartas sendo dadas, uma por uma */
