@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-2MD4tq7m5yTtiqfA0fpjV6xW7IkGX0OmF49Qya20GB8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-hOqrGZ97H6/SrMhhw78c4Djx3eUNc5GyRfDOYhdz+CA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Controle financeiro pessoal simples: veja quanto pode gastar hoje e organize contas a pagar, cartão e dívidas em um só lugar. Teste sem cadastro.">
 <meta name="theme-color" content="#003366" media="(prefers-color-scheme: light)">
@@ -2138,6 +2138,12 @@ html[data-calmo] #acha .acha-onde{transition:none}
 #view .prazos .row .end .btn{flex:1 1 0;min-width:0;min-height:48px;padding:4px 6px}
 .apagar-conta{color:var(--neg)}
 #view .prazos .head{flex-wrap:wrap}
+/* calendário: uma conta por bloco, nome em cima, valor e botões grandes embaixo */
+.cal-dia .row,#view .cal-lista .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.cal-dia .row .tx,#view .cal-lista .row .tx{display:block;flex:1 1 0;min-width:0}
+.cal-dia .row .end,#view .cal-lista .row .end{display:flex!important;flex-wrap:wrap;flex:0 0 100%!important;width:100%;gap:8px;justify-content:flex-end;margin:0;padding:0!important}
+.cal-dia .row .end .val,#view .cal-lista .row .end .val{flex:1 0 100%;text-align:right}
+.cal-dia .row .end .btn,#view .cal-lista .row .end .btn{flex:1 1 0;min-width:0;min-height:48px;padding:4px 6px}
 </style>
 <a class="pular" id="pular" href="#conteudo">Pular para o conteúdo</a>
 <i id="marca-topo" aria-hidden="true"></i>
@@ -3608,17 +3614,18 @@ function formAgenda(tipo, a, preset, pre, o){
   if (a?.datas) return formulario({titulo:esc(a.desc), intro:'<p class="muted">As datas vêm da tabela oficial. Para mudar o número do cartão, apague e marque de novo em Ferramentas.</p>', campos:[{n:'valor', l:'Quanto você recebe por mês?', t:'dinheiro', v:a.valor}],
     apagar:{salvar:() => apagaConta(a.id + (o ? '|' + o.d : ''))},
     salvar(v){ if (!(v.valor > 0)) return 'Digite o valor.'; agir('Alterado.', D => { D.agenda.find(x => x.id === a.id).valor = v.valor; }); }});
-  const rapida = !a && !pre && !preset, noMais = rapida ? {mostra:v => v.mais} : {};
+  const rapida = !a && (!pre || pre.dia) && !preset, noMais = rapida ? {mostra:v => v.mais} : {};
   /* conta que se repete: a pessoa escolhe o alcance da mudança */
-  const serie = !!(o && repete(a)), [so, adiante] = serie ? rotulosDe(a) : [], um = v => serie && v.quais !== 'todos', restam = a?.vezes > 0 && o ? a.vezes - o.n + 1 : a?.vezes || 0;
-  formulario({titulo:a ? 'Editar' : pagar ? 'Nova conta a pagar' : 'Dinheiro que vai entrar', intro:pre ? `<div class="row-btns" style="margin-bottom:12px">${botao('p-ja-foi', tipo, pagar ? 'Já paguei: anotar como gasto' : 'Já recebi: anotar a entrada', 'btn sm', 'swap')}</div>` : o && pagar ? `<div class="row-btns" style="margin-bottom:12px">${botaoBoleto(o).replace('btn link', 'btn sm')}${botao('p-ics', a.id, 'Avisar no celular', 'btn sm')}</div>` : '', campos:[
-    ...(serie ? [{n:'quais', l:'Mudar o quê?', t:'escolha', v:'um', opcoes:[['um', so], ['todos', adiante]]}] : []),
+  const serie = !!(o && repete(a)), [so, adiante] = serie ? rotulosDe(a) : [], um = v => serie && v.quais === 'um', restam = a?.vezes > 0 && o ? a.vezes - o.n + 1 : a?.vezes || 0;
+  let avisado = '';
+  formulario({titulo:a ? 'Editar' : pagar ? 'Nova conta a pagar' : 'Dinheiro que vai entrar', intro:pre && !pre.dia ? `<div class="row-btns" style="margin-bottom:12px">${botao('p-ja-foi', tipo, pagar ? 'Já paguei: anotar como gasto' : 'Já recebi: anotar a entrada', 'btn sm', 'swap')}</div>` : o && pagar ? `<div class="row-btns" style="margin-bottom:12px">${botaoBoleto(o).replace('btn link', 'btn sm')}${botao('p-ics', a.id, 'Avisar no celular', 'btn sm')}</div>` : '', campos:[
+    ...(serie ? [{n:'quais', l:'Mudar o quê?', t:'escolha', v:'um', opcoes:[['um', so], ['adiante', adiante], ['todos', 'Todos']]}] : []),
     {n:'valor', l:'Valor', t:'dinheiro', v:o && a.divida ? o.valor : a?.valor ?? pre?.valor},
     {n:'desc', l:'Qual é?', v:a?.desc ?? pre?.desc, obrigatorio:true, dica:pagar ? 'Exemplo: aluguel, luz, internet' : 'Exemplo: salário'},
     {n:'vence', l:pagar ? 'Vence quando?' : 'Entra quando?', t:'data', v:o?.d || a?.vence || pre?.data || hoje(), obrigatorio:true, mostra:v => um(v) || !util(v)},
-    ...(rapida ? [{n:'mais', l:'Mais detalhes (repetir, categoria…)', t:'marca'}] : []),
-    {n:'repete', l:'Repete?', ...(serie ? {mostra:v => !um(v), dica:'Para parar de repetir, escolha “Só uma vez”.'} : noMais), t:'lista', v:a ? a.util ? 'util' : repete(a) || 'uma' : preset || 'mes', opcoes:[['mes', 'Todo mês'], ...(pagar && !a?.util ? [] : [['util', 'Todo mês, no 5º dia útil']]), ['semana', 'Toda semana'], ['ano', 'Uma vez por ano'], ['uma', 'Só uma vez']]},
-    {n:'vezes', l:'Até quando?', t:'lista', v:restam, opcoes:[...new Set([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 20, 24, 30, 36, 48, 60, 72, restam])].sort((x, y) => x - y).map(n => [n, n ? n + ' vezes' : 'Sem data para acabar']), mostra:v => !um(v) && (!rapida || v.mais) && v.repete !== 'uma' && v.repete !== 'ano', dica:'Parcela já começada? Coloque a data da próxima e quantas faltam.'},
+    {n:'repete', l:'Repete?', ...(serie ? {mostra:v => !um(v), dica:'Para parar de repetir, escolha “Só uma vez”.'} : {}), t:'lista', v:a ? a.util ? 'util' : repete(a) || 'uma' : preset || 'uma', opcoes:[['mes', 'Todo mês'], ...(pagar && !a?.util ? [] : [['util', 'Todo mês, no 5º dia útil']]), ['semana', 'Toda semana'], ['ano', 'Uma vez por ano'], ['uma', 'Só uma vez']]},
+    ...(rapida ? [{n:'mais', l:'Mais detalhes (categoria, boleto…)', t:'marca'}] : []),
+    {n:'vezes', l:'Até quando?', t:'lista', v:restam, opcoes:[...new Set([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 20, 24, 30, 36, 48, 60, 72, restam])].sort((x, y) => x - y).map(n => [n, n ? n + ' vezes' : 'Sem data para acabar']), mostra:v => !um(v) && v.repete !== 'uma' && v.repete !== 'ano', dica:'Parcela já começada? Coloque a data da próxima e quantas faltam.'},
     {n:'cat', l:'Categoria', ...noMais, t:'lista', v:a?.cat ?? pre?.cat ?? (pagar ? 'Outros' : undefined), opcoes:[...new Set([...(pagar ? catG() : catE()), ...(a ? [a.cat] : [])])].map(c => [c, c])},
     ...(pagar ? [{n:'auto', ...noMais, t:'marca', l:'Sai sozinha (débito automático ou Pix Automático)', v:!!a?.auto, dica:'Dá para cancelar uma cobrança do Pix Automático no aplicativo do banco até o dia anterior.'},
       {n:'teste', ...noMais, t:'marca', l:'É teste grátis: começa a cobrar na data acima', v:!!a?.teste}] : []),
@@ -3629,13 +3636,16 @@ function formAgenda(tipo, a, preset, pre, o){
       const erro = problemaAnexo(v.arq); if (erro) return erro;
       if (um(v)) return void mudaSoEste(a, o, v);
       if (util(v)) v.vence = a?.util ? o?.d || a.vence : proximoDiaUtil(5);
+      /* mesma conta duas vezes: avisa, e o segundo “Salvar” cadastra mesmo assim */
+      const chave = [semAcento(v.desc).trim(), v.valor, v.vence].join('|');
+      if (!a && avisado !== chave && contaIgual(dados('p'), tipo, v)) { avisado = chave; return `Já existe “${v.desc.trim()}” de ${brl(v.valor)} em ${dma(v.vence)}. Para cadastrar mesmo assim, toque em Salvar de novo.`; }
       /* categoria não escolhida: adivinhar pelo nome */
       if (!a && v.cat === 'Outros') v.cat = adivinhar(v.desc, !pagar);
       const mensal = v.repete === 'mes' || util(v), aprendeu = pagar && (!a || a.cat !== v.cat) ? aprender(JSON.parse(JSON.stringify({regras:dados('p').regras || {}, cats:dados('p').cats})), v.desc, v.cat) : '';
       comAnexo(v.arq, boleto => agir([a ? 'Alterado.' : 'Cadastrado.', aprendeu].filter(Boolean).join(' '), D => {
         if (aprendeu) aprender(D, v.desc, v.cat);
         const novo = {desc:v.desc, valor:v.valor, vence:v.vence, dia:deIso(v.vence).getDate(), mensal, util:util(v) ? 5 : undefined, repete:v.repete === 'semana' || v.repete === 'ano' ? v.repete : undefined, vezes:mensal || v.repete === 'semana' ? Number(v.vezes) || undefined : undefined, cat:v.cat, tipo, auto:v.auto || undefined, teste:v.teste || undefined};
-        if (a) mudaDaqui(D, a.id, o, novo); else { const n = {id:uid(), feitos:[], ...novo}; if (boleto) n.boletos = {[chaveOc(n, dataOc(n, 0))]:boleto}; D.agenda.push(n); }
+        if (a) (serie && v.quais === 'todos' ? mudaTodos : mudaDaqui)(D, a.id, o, novo); else { const n = {id:uid(), feitos:[], ...novo}; if (boleto) n.boletos = {[chaveOc(n, dataOc(n, 0))]:boleto}; D.agenda.push(n); }
       }));
     }});
 }
@@ -5019,10 +5029,12 @@ function lembretesIcs(D, so){
 /* month view of what falls due */
 function agendaDoMes(D, m){
   const itens = ocorrencias(D, fimMes(m)).filter(o => mesDe(o.d) === m).map(o => ({d:o.d, v:o.valor, n:o.a.desc, entra:o.tipo === 'entrada', ref:o.a.id + '|' + o.d}));
-  D.cartoes.forEach(k => faturasAbertas(D, k).forEach(f => { if (mesDe(f.vence) === m) itens.push({d:f.vence, v:f.aberto, n:'Fatura ' + k.nome, entra:false}); }));
+  D.cartoes.forEach(k => faturasAbertas(D, k).forEach(f => { if (mesDe(f.vence) === m) itens.push({d:f.vence, v:f.aberto, n:'Fatura ' + k.nome, entra:false, fatura:k.id + '|' + f.m}); }));
   return itens;
 }
-const linhaCal = i => linha(i.entra ? 'entrou' : desenhoDe(i.n, 'bill'), esc(i.n), `${dm(i.d)}, ${i.entra ? 'para receber' : 'para pagar'}`, `<span class="val">${brl(i.v)}</span>${i.ref ? acoesConta(i.ref, i.n) : ''}`);
+/* no calendário: pagar, editar e apagar na própria linha (a fatura é a soma das compras, então não se apaga) */
+const botoesCal = i => i.ref ? rotulado(botao('p-baixa', i.ref, i.entra ? 'Recebi' : 'Paguei', 'btn sm primary'), (i.entra ? 'Recebi: ' : 'Paguei: ') + i.n) + acoesConta(i.ref, i.n) : rotulado(botao('p-pagar-fatura', i.fatura, 'Paguei', 'btn sm primary'), 'Paguei: ' + i.n) + rotulado(botao('p-fatura-ver', i.fatura, 'Editar', 'btn sm'), 'Editar: ' + i.n);
+const linhaCal = i => linha(i.entra ? 'entrou' : desenhoDe(i.n, 'bill'), esc(i.n), `${dm(i.d)}, ${i.entra ? 'para receber' : 'para pagar'}`, `<span class="val">${brl(i.v)}</span>${botoesCal(i)}`);
 function calendarioContas(D, m){
   const itens = agendaDoMes(D, m), total = Number(fimMes(m).slice(8)), h = hoje();
   let s = SEMANA.map(d => `<span class="cab">${d.slice(0, 3)}</span>`).join('') + '<span></span>'.repeat(deIso(m + '-01').getDay());
@@ -5099,8 +5111,9 @@ Object.assign(AP, {
   'p-aviso-dias':n => { const D = dados('p'); D.avisoDias = Number(n); if (modoDe('p') === 'meus') salvar(); pintar(); },
   'p-dia-contas'(d){
     const itens = agendaDoMes(dados('p'), mesDe(d)).filter(i => i.d === d);
-    folha('Dia ' + dma(d), `<ul class="list">${itens.map(linhaCal).join('')}</ul>`, botao('p-conta', '', 'Adicionar conta', 'btn primary', 'plus'));
+    folha('Dia ' + dma(d), `<ul class="list cal-dia">${itens.map(linhaCal).join('')}</ul>`, botao('p-conta-dia', d, 'Adicionar conta neste dia', 'btn primary', 'plus'));
   },
+  'p-conta-dia':d => formAgenda('gasto', null, null, {data:d, dia:true}),
   'p-passos-fechar':() => agir('Escondido.', D => D.passosFechado = true)
 });
 
@@ -5467,10 +5480,24 @@ function mudaDaqui(D, id, o, novo){
   if (temAntes(D, x, o.d)) { x.fim = o.d; D.agenda.push({...novo, id:uid(), feitos, ja, divida:x.divida, boletos:x.boletos}); }
   else Object.assign(x, novo, {feitos, ja});
 }
+/* a série inteira: o que já foi pago continua pago, mesmo que o dia mude */
+function mudaTodos(D, id, o, novo){
+  const x = D.agenda.find(y => y.id === id);
+  if (repete(novo) !== repete(x)) return mudaDaqui(D, id, o, novo);
+  const muda = novo.vence !== o.d, r = repete(x), mes = k => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7));
+  const dias = r === 'semana' && muda ? difDias(o.d, novo.vence) : 0, meses = r === 'ano' && muda ? mes(novo.vence) - mes(o.d) : 0;
+  const chave = k => dias ? addDias(k, dias) : meses ? addMes(k, meses) : k;
+  const vence = !muda ? x.vence : r === 'semana' ? addDias(x.vence, dias) : addMeses(x.vence, meses, novo.dia);
+  Object.assign(x, novo, {vence, dia:muda ? novo.dia : x.dia, vezes:novo.vezes ? novo.vezes + o.n - 1 : undefined, feitos:(x.feitos || []).map(chave)});
+  if (dias || meses) { if (x.pulos) x.pulos = x.pulos.map(k => meses ? addMes(k, meses) : k); if (x.boletos) x.boletos = Object.fromEntries(Object.entries(x.boletos).map(([k, b]) => [chave(k), b])); }
+  if (x.fim && muda) x.fim = dias ? addDias(x.fim, dias) : addMeses(x.fim, meses);
+}
+/* já há outra conta com o mesmo nome, valor e data? */
+const contaIgual = (D, tipo, v) => D.agenda.some(b => b.tipo === tipo && b.valor === v.valor && semAcento(b.desc).trim() === semAcento(v.desc).trim() && (b.vence === v.vence || ocorrencias({...D, agenda:[b]}, v.vence).some(o => o.d === v.vence)));
 function apagaConta(ref){
   const {a, o} = ocDaConta(ref); if (!a) return;
   const serie = !!(o && repete(a) || o && a.datas), [so, adiante] = rotulosDe(a);
-  folha('Apagar conta', `<p>Apagar <b>${esc(a.desc)}</b>${o ? `, ${brl(o.valor)}, de ${dma(o.d)}` : ''}?</p><p class="muted">O que já foi pago continua anotado.</p><div class="opcoes">${serie ? botao('p-conta-apagar-ok', a.id + '|' + o.d + '|um', 'Apagar ' + so.toLowerCase(), 'btn') + botao('p-conta-apagar-ok', a.id + '|' + o.d + '|todos', 'Apagar ' + adiante.toLowerCase(), 'btn danger') : botao('p-conta-apagar-ok', a.id + '||todos', 'Sim, apagar', 'btn danger')}${botao('fechar', '', 'Não apagar', 'btn primary')}</div>`);
+  folha('Apagar conta', `<p>Apagar <b>${esc(a.desc)}</b>${o ? `, ${brl(o.valor)}, de ${dma(o.d)}` : ''}?</p><p class="muted">O que já foi pago continua anotado.</p><div class="opcoes">${serie ? botao('p-conta-apagar-ok', a.id + '|' + o.d + '|um', 'Apagar ' + so.toLowerCase(), 'btn') + botao('p-conta-apagar-ok', a.id + '|' + o.d + '|adiante', 'Apagar ' + adiante.toLowerCase(), 'btn') + botao('p-conta-apagar-ok', a.id + '||todos', 'Apagar todos', 'btn danger') : botao('p-conta-apagar-ok', a.id + '||todos', 'Sim, apagar', 'btn danger')}${botao('fechar', '', 'Não apagar', 'btn primary')}</div>`);
 }
 
 Object.assign(AP, {
@@ -5480,7 +5507,7 @@ Object.assign(AP, {
     agir('Apagado.', D => {
       const x = D.agenda.find(y => y.id === id); if (!x) return;
       if (quais === 'um') pulaVez(x, d);
-      else if (d && temAntes(D, x, d)) x.fim = d;
+      else if (quais === 'adiante' && temAntes(D, x, d)) x.fim = d;
       else D.agenda = D.agenda.filter(y => y !== x);
     });
   },
