@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-zp9bO+T/Kb2AvcUbPZCW6f3qs3j4x+5isctlE6PLD/0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rgL2biK++QrLNLHJN68xff0r5ctssfg5Ro5LzdDFXog=' 'sha256-j8+KXh66xqpHBMnp9ZqOJ9c/rfwJZyP0qMVgfvPsJH4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://vysxvueeeddbiozfbtoo.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Controle financeiro pessoal simples: veja quanto pode gastar hoje e organize contas a pagar, cartão e dívidas em um só lugar. Teste sem cadastro.">
 <meta name="theme-color" content="#003366" media="(prefers-color-scheme: light)">
@@ -2183,6 +2183,68 @@ html:has(body.in-app){scroll-padding-top:76px}
 .dlg .dlg-btns .escuta-fim{grid-column:1/-1;width:100%;min-height:64px;font-size:1.25rem}
 #escuta-aviso{grid-column:1/-1;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border:2px solid var(--mark);border-radius:14px;padding:10px 12px;font-size:1.25rem}#escuta-aviso[hidden]{display:none}#escuta-aviso .btn{min-height:48px}
 #escuta-itens small{display:block}#escuta-itens .val{margin-left:auto;font-weight:700}
+/* página inicial mais curta no celular (29/12): partes e funções em fileira, planos compactos. Nada some: só muda de lugar */
+.passa{display:none}
+@media (max-width:900px){
+  #home .partes-finora{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:14px -16px 0;padding:4px 16px;scroll-padding:0 16px}
+  #home .partes-finora::-webkit-scrollbar,#frases .frases::-webkit-scrollbar{display:none}
+  #home .partes-finora>.parte{position:relative;flex:0 0 min(90%,420px);scroll-snap-align:start;margin:0;padding:0;border:0}
+  #home .parte h3{padding-right:92px;font-size:1.25rem}
+  #home .parte .amostra-selo{position:absolute;top:0;right:0;margin:0!important}
+  #home .parte .amostra .card{padding:12px}
+  #rel-ex .rel-corpo{gap:8px}
+  #rel-ex .rosca{gap:4px}
+  #home .nota-exemplo{margin-top:4px;font-size:.9375rem}
+  .passa{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+  .passa .btn{width:56px;min-height:44px;padding:0;font-size:1.75rem;line-height:1}
+  .passa .btn:disabled{opacity:.35}
+  .passa span{min-width:4.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+  #frases .frases{margin-top:12px;padding-bottom:4px;scrollbar-width:none;overscroll-behavior-x:contain}
+  #frases .frases figure,.sec.alt#frases .frases figure{padding:18px;gap:10px}
+  #frases figcaption b{font-size:1.5rem}
+  #frases figcaption b::after{margin-top:6px}
+  #frases .traducao{margin:6px 0 0;font-size:.9375rem;line-height:1.35}
+  .frases-fim{margin-top:10px}
+  #formas{margin-top:14px;gap:10px}
+  .forma{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 12px;padding:12px 16px}
+  .forma .selo{grid-area:1/2;justify-self:end;align-self:center;font-size:.9375rem;padding:3px 12px}
+  .forma .forma-nome{grid-area:1/1}
+  .forma .forma-preco,.forma .forma-total{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:1rem;line-height:1.3}
+  .forma .forma-preco small{font-size:1rem}
+  .forma .forma-preco b,.forma .forma-total.total b{font-size:clamp(1.35rem,6.4vw,1.75rem)}
+  .forma .forma-eco{min-height:0;line-height:1.3}
+  .forma .forma-seta{justify-self:start}
+  .forma .forma-mais{grid-column:1/-1}
+  .plano-dentro{margin-top:14px;padding:14px 16px}
+  .plano-dentro h3{margin-bottom:8px}
+  #plano-mostra .mostra-itens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #plano-mostra .mostra-itens li{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;line-height:1.25}
+  #acha.fila{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding:2px 16px;scroll-padding:0 16px}
+  #acha.fila::-webkit-scrollbar{display:none}
+  #acha.fila>li{flex:0 0 min(80%,340px);scroll-snap-align:start}
+}
+@media (max-width:900px){
+  #acha.fila>li{border:0;padding:0}
+  #rel-ex .kpis{gap:8px}
+  #rel-ex .kpi{padding:8px 12px}
+  #rel-ex .rosca{flex-direction:column;flex-wrap:nowrap}
+  #rel-ex .rosca svg{width:150px}
+  #rel-ex .rosca text{font-size:19px}
+  #rel-ex .rel-meses{flex-wrap:nowrap;gap:6px}#rel-ex .rel-meses button{flex:1 1 auto;padding:6px 4px;font-size:1rem}
+  #rel-ex .rosca ul{flex:none;width:100%}
+  #rel-ex .rosca .leg{min-height:44px;padding-block:2px}
+  #home .legal .wrap{display:flex;flex-wrap:wrap;gap:0 24px}
+  #home .legal details{flex:1 1 auto}
+  #home .legal details[open]{flex-basis:100%}
+}
+@media (max-width:360px){
+  #home .amostra .compra-lin>.dot,#home .tela-painel .compra-lin>.dot{display:none}
+  .gastar button{padding:6px 12px}
+}
+@media (max-width:900px){.forma .selo{white-space:nowrap}}
+@media (max-width:360px){#rel-ex .rel-meses{flex-wrap:wrap}#rel-ex .rel-meses button{padding:6px 10px;flex:0 1 auto}}
+/* os três planos fechados têm sempre a mesma altura, mesmo quando a frase ocupa duas linhas */
+@media (max-width:480px){.forma{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.forma .forma-eco{display:flex;align-items:center;min-height:2.6em}.forma .forma-eco,.forma .forma-seta{font-size:.9375rem}}
 </style>
 <a class="pular" id="pular" href="#conteudo">Pular para o conteúdo</a>
 <i id="marca-topo" aria-hidden="true"></i>
@@ -2298,6 +2360,7 @@ html:has(body.in-app){scroll-padding-top:76px}
         <div class="amostra" id="rel-ex" role="group" aria-label="Exemplo da tela Relatórios"><div class="rel-meses" role="group" aria-label="Mês do exemplo"></div><div class="rel-corpo"></div><span class="so-leitor" id="rel-diz" role="status"></span></div>
       </article>
     </div>
+    <div class="passa" data-passa=".partes-finora"><button type="button" class="btn" data-p="-1" aria-label="Ver o anterior" disabled>‹</button><span role="status"></span><button type="button" class="btn" data-p="1" aria-label="Ver o próximo">›</button></div>
     <p class="muted nota-exemplo">Estes quadros são os mesmos do painel. Os nomes e os valores são só de exemplo.</p>
   </div></section>
 
@@ -2318,6 +2381,7 @@ html:has(body.in-app){scroll-padding-top:76px}
       <figure><figcaption><b>Ray Dalio</b></figcaption><blockquote>“Valorize o que você guarda e faça a conta: poupança é liberdade e segurança.”</blockquote><p class="fonte">Em entrevista ao Yahoo Finance, 2018. <a href="https://finance.yahoo.com/news/ray-dalio-3-financial-recommendations-millennials-153540994.html" target="_blank" rel="noopener">Ver a fonte</a></p><p class="no-finora"><b>No Finora:</b> crie uma meta.</p></figure>
       <figure><figcaption><b>Warren Buffett</b></figcaption><blockquote>“Preço é o que você paga; valor é o que você leva.”</blockquote><p class="fonte">Lição do professor Benjamin Graham, na carta de 2008. <a href="https://www.berkshirehathaway.com/letters/2008ltr.pdf" target="_blank" rel="noopener">Ver a fonte</a></p><p class="no-finora"><b>No Finora:</b> monte a lista do mercado.</p></figure>
     </div>
+    <div class="passa" data-passa=".frases"><button type="button" class="btn" data-p="-1" aria-label="Ver o anterior" disabled>‹</button><span role="status"></span><button type="button" class="btn" data-p="1" aria-label="Ver o próximo">›</button></div>
     <p class="muted traducao">Traduções livres do inglês. Nenhuma dessas pessoas conhece, usa ou recomenda o Finora. Não é recomendação de investimento.</p>
     <div class="row-btns frases-fim"><a class="btn primary" href="#teste">Ver como é o Finora</a></div>
   </div></section>
@@ -8441,7 +8505,9 @@ let verTudo = false;
 function procurar(){
   const q = semAcento($('procura').value).trim().split(/\s+/).filter(Boolean);
   const achados = FAZ.filter(f => q.every(p => semAcento(f[1] + ' ' + f[2] + ' ' + f[3]).includes(p)));
-  const mostra = q.length || verTudo ? achados : achados.slice(0, noCelular() ? 3 : 6);
+  /* no celular as primeiras ficam em fileira; procurando ou vendo todas, viram lista */
+  const mostra = q.length || verTudo ? achados : achados.slice(0, 6);
+  $('acha').classList.toggle('fila', !q.length && !verTudo);
   $('acha').innerHTML = mostra.map(([i, t, d, , v]) => `<li><button type="button" aria-expanded="false">${ic(i)}<span><b>${t}</b><small>${d}</small>${v ? `<em class="acha-onde">Fica em “${ONDE[v]}”, depois de entrar.</em>` : '<em class="acha-onde">Está no seu painel, depois de entrar.</em>'}</span></button></li>`).join('');
   $('acha-n').textContent = !q.length ? '' : achados.length ? `${achados.length} ${achados.length === 1 ? 'resultado' : 'resultados'}.` : 'Ainda não encontrei isso no Finora. Tente outra palavra.';
   $('acha-mais').hidden = !!q.length;
@@ -8482,8 +8548,20 @@ function cresce(bloco){
   requestAnimationFrame(() => requestAnimationFrame(() => bloco.classList.remove('zerado')));
 }
 
+/* fileiras de arrastar no celular: botões grandes e “2 de 6”, para quem não percebe que dá para deslizar */
+function ligaPassa(){
+  document.querySelectorAll('.passa').forEach(caixa => {
+    const fila = document.querySelector('#home ' + caixa.dataset.passa), n = fila.children.length, [volta, segue] = caixa.querySelectorAll('button'), diz = caixa.querySelector('span');
+    const passo = () => fila.children[1].offsetLeft - fila.children[0].offsetLeft, qual = () => Math.max(0, Math.min(n - 1, Math.round(fila.scrollLeft / (passo() || 1))));
+    let vez = -1, marcado = false;
+    const pinta = () => { marcado = false; const i = qual(); if (i === vez) return; vez = i; diz.textContent = `${i + 1} de ${n}`; volta.disabled = i === 0; segue.disabled = i === n - 1; };
+    fila.addEventListener('scroll', () => { if (!marcado) { marcado = true; requestAnimationFrame(pinta); } }, {passive:true});
+    caixa.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fila.scrollTo({left:(qual() + Number(b.dataset.p)) * passo(), behavior:semMovimento() ? 'instant' : 'smooth'}); });
+    pinta();
+  });
+}
 function ligaInicio(){
-  ligaCenas();
+  ligaCenas(); ligaPassa();
   $('acha').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
   /* Enter também abre o plano; a barra de espaço e as setas o navegador já faz */
   $('formas').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'plano') { e.preventDefault(); e.target.click(); } });
